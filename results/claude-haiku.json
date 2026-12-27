@@ -1,0 +1,1165 @@
+{
+ "team": "Claude Haiku, as a subagent",
+ "started": "2026-12-27 08:56",
+ "experiments": [
+  {
+   "id": 0,
+   "hypothesis": "The starting point: four simple features.",
+   "decision": "baseline",
+   "caught": 0.12731132978116907,
+   "periods": [
+    0.1391634980988593,
+    0.09405568096313018,
+    0.14871481028151776
+   ],
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   }
+  },
+  {
+   "id": 1,
+   "hypothesis": "The further the seller is from the customer, the more often the order is late.",
+   "because": "The human asked for this one.",
+   "test": "Add what is needed to test it.",
+   "decision": "kept",
+   "caught": 0.1494973374152874,
+   "periods": [
+    0.1650190114068441,
+    0.11211437170805116,
+    0.17135862913096694
+   ],
+   "against": {
+    "gain": 0.022186007634118324,
+    "low": 0.01633259411261225,
+    "high": 0.027782949411039284,
+    "sure": 1.0,
+    "periods_better": 3
+   },
+   "change": {
+    "add": [
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "supported",
+   "reason": "Caught rose in all three periods (0.165 vs 0.139, 0.112 vs 0.094, 0.171 vs 0.149), gain 0.022 with sure 1.0, and seller_distance_km has importance 0.032. This shows added predictive signal, not that distance causes lateness, and the sign of the effect was not checked.",
+   "advice": "Check the direction of the effect with a late_rate by distance bin, and test a distance-only model against freight, which may carry the same signal."
+  },
+  {
+   "id": 2,
+   "hypothesis": "Sellers who were late on their recent orders keep being late on new orders.",
+   "because": "A seller's packing, stock and dispatch habits persist over time, so its recent late rate should show how likely its next order is to be late, which distance alone cannot capture.",
+   "test": "Add one history feature with key seller_id, stat late_rate and days 90, and keep the rest of the champion as it is, including the seller_distance_km feature and the logistic model.",
+   "decision": "kept",
+   "caught": 0.16115179656612513,
+   "periods": [
+    0.1688212927756654,
+    0.16102332580887885,
+    0.1536107711138311
+   ],
+   "against": {
+    "gain": 0.01165445915083771,
+    "low": 0.0022995872377166086,
+    "high": 0.02158115948832719,
+    "sure": 0.994,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "unclear",
+   "reason": "The mean gain of 0.012 (sure 0.994) comes from period 2 (0.161 vs 0.112); period 3 drops from 0.171 to 0.154 and period 1 barely moves (0.169 vs 0.165). Caught fell in one of three periods, so the gain is not in every period.",
+   "advice": "Check whether the seller late-rate signal holds across periods by trying a shorter window (for example 30 days) or the seller_state key, and see whether period 3 recovers."
+  },
+  {
+   "id": 3,
+   "hypothesis": "Late orders depend on interactions between features, such as a long distance combined with a short promised window, which a linear model cannot capture.",
+   "because": "A late delivery usually needs several things to line up, and a logistic model adds effects separately, so a boosted tree model should find the combined cases that the linear model misses.",
+   "test": "Keep the current five features and change the model to boosting with learning_rate 0.1, max_iter 200, max_leaf_nodes 31, min_samples_leaf 50 and l2_regularization 1.0, leaving the features unchanged.",
+   "decision": "kept",
+   "caught": 0.17805696419409034,
+   "periods": [
+    0.15361216730038021,
+    0.18961625282167044,
+    0.1909424724602203
+   ],
+   "against": {
+    "gain": 0.016905167627965206,
+    "low": 0.002869254345229673,
+    "high": 0.030733893273125906,
+    "sure": 0.993,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [],
+    "drop": [],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.1,
+      "max_iter": 200,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 50,
+      "l2_regularization": 1.0
+     }
+    }
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.1,
+      "max_iter": 200,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 50,
+      "l2_regularization": 1.0
+     }
+    }
+   },
+   "verdict": "unclear",
+   "reason": "Mean gain 0.017 (sure 0.993), with periods 2 and 3 up (0.190 vs 0.161, 0.191 vs 0.154) but period 1 down from 0.169 to 0.154. The gain is not in every period, and the boosted model gives seller_late_rate_90d zero importance, so that feature is ignored.",
+   "advice": "Try boosting with a stronger regularization (for example min_samples_leaf 200) or with seller_late_rate_90d dropped, to see whether period 1 recovers while distance keeps its high importance."
+  },
+  {
+   "id": 4,
+   "hypothesis": "Orders bought in peak months arrive late more often, because carriers are overloaded during seasonal spikes.",
+   "because": "Delivery capacity is fixed while order volume swings with the calendar, so the month of purchase carries lateness information that none of the current features express.",
+   "test": "Keep all six champion features and the boosting model unchanged, and add one feature named purchase_month with sql month(purchased_at).",
+   "decision": "rejected",
+   "caught": 0.10162886329624432,
+   "periods": [
+    0.0699619771863118,
+    0.12415349887133183,
+    0.11077111383108935
+   ],
+   "against": {
+    "gain": -0.076428100897846,
+    "low": -0.08810576922503384,
+    "high": -0.0646719006316442,
+    "sure": 0.0,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "purchase_month",
+      "sql": "month(purchased_at)"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "purchase_month",
+      "sql": "month(purchased_at)"
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.1,
+      "max_iter": 200,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 50,
+      "l2_regularization": 1.0
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Caught fell from 0.178 to 0.102, about random level, in all three periods (0.070, 0.124, 0.111 vs 0.154, 0.190, 0.191), with sure 0.0 and passes_the_rules false. purchase_month has negative importance (-0.021), so the month feature hurts the model rather than helping it.",
+   "advice": "Drop the seasonal idea and check whether the boosting result is unstable, for example by rerunning the champion with a lower learning_rate or min_samples_leaf 200 before adding anything else."
+  },
+  {
+   "id": 5,
+   "hypothesis": "A random forest, which averages many trees built on resampled data, ranks late orders better than a single boosted model on the same features.",
+   "because": "The boosted model's result swung sharply with one added feature, which suggests it overfits to noise, and averaging independent trees should be steadier across periods.",
+   "test": "Keep the six champion features unchanged and switch the model to forest with max_depth 8 and min_samples_leaf 50.",
+   "decision": "kept",
+   "caught": 0.1978191919789037,
+   "periods": [
+    0.16730038022813687,
+    0.2076749435665914,
+    0.21848225214198286
+   ],
+   "against": {
+    "gain": 0.01976222778481339,
+    "low": 0.008679999379752792,
+    "high": 0.030523216625363125,
+    "sure": 0.999,
+    "periods_better": 3
+   },
+   "change": {
+    "add": [],
+    "drop": [],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "supported",
+   "reason": "Only the model changed, and caught rose in all three periods (0.167 vs 0.154, 0.208 vs 0.190, 0.218 vs 0.191), gain 0.020 with sure 0.999. The forest uses seller_distance_km most (importance 0.080), but seller_late_rate_90d is almost unused (0.0006), so this shows the forest ranks better, not why orders are late.",
+   "advice": "Drop seller_late_rate_90d from the forest to check it adds nothing, and then tune the forest's max_depth and min_samples_leaf to see if the gain holds."
+  },
+  {
+   "id": 6,
+   "hypothesis": "Orders on a given seller-to-customer state route are late at a steady rate, so the route's late rate over the past 180 days predicts lateness better than distance does.",
+   "because": "Lateness depends on the roads, carriers and hubs that connect two states, and those stay similar over months, so the route history captures more than a straight-line distance.",
+   "test": "Keep the forest and the six champion features, and add one history feature named route_late_rate_180d with key route, stat late_rate and days 180; leave the other features as they are.",
+   "decision": "rejected",
+   "caught": 0.19160954041758527,
+   "periods": [
+    0.16273764258555132,
+    0.24379232505643342,
+    0.16829865361077112
+   ],
+   "against": {
+    "gain": -0.006209651561318428,
+    "low": -0.015895604931393456,
+    "high": 0.0034197696013913786,
+    "sure": 0.112,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [
+     {
+      "name": "route_late_rate_180d",
+      "history": {
+       "key": "route",
+       "stat": "late_rate",
+       "days": 180
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "route_late_rate_180d",
+      "history": {
+       "key": "route",
+       "stat": "late_rate",
+       "days": 180
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Caught fell slightly, 0.198 to 0.192 (gain -0.006, sure 0.112), and the candidate is worse in periods 1 and 3 (0.163 vs 0.167, 0.168 vs 0.218) while only period 2 rises (0.244 vs 0.208). route_late_rate_180d has negative importance (-0.011), so it adds no usable signal.",
+   "advice": "Drop the route idea and go back to the forest champion, then test whether seller_late_rate_90d can be removed without loss, since it is also nearly unused."
+  },
+  {
+   "id": 7,
+   "hypothesis": "The seller's recent late rate adds nothing once the seller-to-customer distance is known, so removing it leaves the forest's ranking unchanged.",
+   "because": "The forest barely uses seller_late_rate_90d (importance 0.0006), so the feature may only repeat information that distance and freight already carry, and a simpler model is easier for operations to trust.",
+   "test": "Keep the forest with max_depth 8 and min_samples_leaf 50 unchanged, and drop only seller_late_rate_90d so the remaining five champion features stay the same.",
+   "decision": "rejected",
+   "caught": 0.19824195927370877,
+   "periods": [
+    0.16197718631178706,
+    0.20692249811888638,
+    0.22582619339045287
+   ],
+   "against": {
+    "gain": 0.0004227672948050598,
+    "low": -0.007953995946777415,
+    "high": 0.008735951759983951,
+    "sure": 0.5395,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [],
+    "drop": [
+     "seller_late_rate_90d"
+    ],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "supported",
+   "reason": "Dropping the feature changed caught by only 0.0004 (0.198 to 0.198, interval -0.008 to +0.009), so the ranking is unchanged within noise. sure is 0.54 and passes_the_rules is false, which means the test cannot show a real gain or loss either way.",
+   "advice": "Keep the five-feature forest as the simpler candidate, then tune its max_depth and min_samples_leaf to see whether a clear gain is possible."
+  },
+  {
+   "id": 8,
+   "hypothesis": "A deeper forest with smaller leaves ranks late orders better than the current shallower forest, because the signal sits in finer combinations of distance, freight and promised days.",
+   "because": "The forest with max_depth 8 and min_samples_leaf 50 was the first model to beat boosting, so the earlier limit on depth may be holding back the detail it can use.",
+   "test": "Keep the champion's six features unchanged, and change only the forest settings to max_depth 12 and min_samples_leaf 20.",
+   "decision": "rejected",
+   "caught": 0.19737789792709512,
+   "periods": [
+    0.1520912547528517,
+    0.20993227990970656,
+    0.23011015911872704
+   ],
+   "against": {
+    "gain": -0.0004412940518086124,
+    "low": -0.007829090569174012,
+    "high": 0.006952507033644293,
+    "sure": 0.4585,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [],
+    "drop": [],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 12,
+      "min_samples_leaf": 20
+     }
+    }
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 12,
+      "min_samples_leaf": 20
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Deeper forest changed caught by -0.0004 (0.198 to 0.197, interval -0.008 to +0.007, sure 0.46), with period 1 down (0.152 vs 0.167) and period 3 up (0.230 vs 0.218). The forest has reached a plateau near 0.198, so depth is not the lever.",
+   "advice": "Stop tuning the forest's depth and test a different signal instead, such as package weight or volume (weight_g, volume_cm3), which may explain lateness on bulky orders."
+  },
+  {
+   "id": 9,
+   "hypothesis": "Bulky or heavy orders are late more often, because they need slower or more constrained transport than small parcels.",
+   "because": "Weight and volume set which carrier can take an order and how many handling steps it needs, which the current features only capture indirectly through price and freight.",
+   "test": "Keep the champion's six features and the forest with max_depth 8 and min_samples_leaf 50 unchanged, and add two features: weight_kg with sql weight_g / 1000.0 and volume_dm3 with sql volume_cm3 / 1000.0.",
+   "decision": "rejected",
+   "caught": 0.19346829544171637,
+   "periods": [
+    0.17490494296577946,
+    0.1986455981941309,
+    0.20685434516523868
+   ],
+   "against": {
+    "gain": -0.004350896537187361,
+    "low": -0.011344439884688974,
+    "high": 0.002994200309244167,
+    "sure": 0.126,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [
+     {
+      "name": "weight_kg",
+      "sql": "weight_g / 1000.0"
+     },
+     {
+      "name": "volume_dm3",
+      "sql": "volume_cm3 / 1000.0"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "weight_kg",
+      "sql": "weight_g / 1000.0"
+     },
+     {
+      "name": "volume_dm3",
+      "sql": "volume_cm3 / 1000.0"
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Caught fell slightly from 0.198 to 0.193 (gain -0.004, sure 0.126), with periods 1 and 2 up but period 3 down (0.207 vs 0.218), and it fails passes_the_rules. weight_kg (-0.021) and volume_dm3 (-0.014) have negative importance, so size adds noise, not signal.",
+   "advice": "Drop the size idea and check which of the existing features the forest leans on most, using seller_distance_km (importance 0.074), to see whether a more distance-focused feature such as distance binned by state pair adds anything."
+  },
+  {
+   "id": 10,
+   "hypothesis": "Orders going to a customer state where recent deliveries were often late are late more often, because regional hubs and last-mile couriers get congested in the same places for weeks at a time.",
+   "because": "Congestion in a destination region lasts for a while, so the recent late rate for that customer state should carry information about a new order that the seller-side features miss.",
+   "test": "Keep the six champion features and the forest unchanged, and add one history feature named customer_state_late_rate_30d with key customer_state, stat late_rate and days 30.",
+   "decision": "rejected",
+   "caught": 0.19808674420767625,
+   "periods": [
+    0.1596958174904943,
+    0.22648607975921745,
+    0.20807833537331702
+   ],
+   "against": {
+    "gain": 0.0002675522287725422,
+    "low": -0.0110242424933031,
+    "high": 0.010932726544659236,
+    "sure": 0.5245,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [
+     {
+      "name": "customer_state_late_rate_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "late_rate",
+       "days": 30
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "customer_state_late_rate_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "late_rate",
+       "days": 30
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Caught moved from 0.198 to 0.198 (gain 0.0003, interval -0.011 to +0.011, sure 0.52), with period 1 down (0.160 vs 0.167) and period 2 up (0.226 vs 0.208). customer_state_late_rate_30d has low importance (0.008), so the regional signal is not clearly there.",
+   "advice": "Stop adding history features to the forest and check the current champion's stability instead, by rerunning it with a different random seed to see how much of the 0.198 is noise."
+  },
+  {
+   "id": 11,
+   "hypothesis": "Freight carries no information beyond seller-to-customer distance, so dropping freight from the forest champion leaves the ranking unchanged.",
+   "because": "Delivery fees are set by distance and weight, so freight may repeat what seller_distance_km already captures, and a smaller feature set would be easier for operations to check.",
+   "test": "Keep the forest with max_depth 8 and min_samples_leaf 50 unchanged, and drop only the freight feature so the other five champion features stay the same.",
+   "decision": "rejected",
+   "caught": 0.19077767879105798,
+   "periods": [
+    0.15817490494296577,
+    0.20240782543265612,
+    0.211750305997552
+   ],
+   "against": {
+    "gain": -0.007041513187845748,
+    "low": -0.014889442408978147,
+    "high": 0.0008173115207135492,
+    "sure": 0.0385,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [],
+    "drop": [
+     "freight"
+    ],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Dropping freight lowered caught from 0.198 to 0.191 (gain -0.007, sure 0.04), and it is worse in all three periods (0.158 vs 0.167, 0.202 vs 0.208, 0.212 vs 0.218). Freight was carrying real signal, so it is not redundant with distance.",
+   "advice": "Keep freight in the champion and test whether price or items can be dropped, since price has zero importance and items is near zero, to make the forest simpler."
+  },
+  {
+   "id": 12,
+   "hypothesis": "The order's total price adds nothing once freight and promised days are known, so dropping price leaves the forest's ranking unchanged.",
+   "because": "The forest gives price zero importance, and the price of the goods says little about whether the parcel is delayed in transit, so the feature may just be noise.",
+   "test": "Keep the forest with max_depth 8 and min_samples_leaf 50 unchanged, and drop only the price feature so the other five champion features stay the same.",
+   "decision": "rejected",
+   "caught": 0.19475725285615544,
+   "periods": [
+    0.16577946768060836,
+    0.19939804364183597,
+    0.21909424724602203
+   ],
+   "against": {
+    "gain": -0.0030619391227482604,
+    "low": -0.009310218859192743,
+    "high": 0.003842548980488084,
+    "sure": 0.1745,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [],
+    "drop": [
+     "price"
+    ],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Dropping price lowered caught slightly from 0.198 to 0.195 (gain -0.003, sure 0.17), worse in periods 2 and 1 and flat in period 3 (0.219 vs 0.218). Price is not zero-value, though its importance was zero, so the drop is not clearly harmless.",
+   "advice": "Keep the six-feature champion and stop feature-dropping; the remaining untested idea is a different forest feature set built on promised_days interactions, such as promised_days divided by distance."
+  },
+  {
+   "id": 13,
+   "hypothesis": "Late orders come from tight promises on far-away sellers, so the promised days per distance, a ratio of how much time is promised for each kilometre, predicts lateness better than either value alone.",
+   "because": "A delivery promised in three days can be realistic across a few kilometres but not across a whole country, so the ratio captures a mismatch that neither promised_days nor distance shows by itself.",
+   "test": "Keep the six champion features and the forest unchanged, and add one feature named promise_days_per_1000km with sql promised_days / (distance_km(seller_lat, seller_lng, customer_lat, customer_lng) + 1.0) * 1000.0.",
+   "decision": "rejected",
+   "caught": 0.1997354594766998,
+   "periods": [
+    0.1634980988593156,
+    0.2129420617005267,
+    0.22276621787025705
+   ],
+   "against": {
+    "gain": 0.001916267497796072,
+    "low": -0.0048143781568198395,
+    "high": 0.008376866980892784,
+    "sure": 0.715,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [
+     {
+      "name": "promise_days_per_1000km",
+      "sql": "promised_days / (distance_km(seller_lat, seller_lng, customer_lat, customer_lng) + 1.0) * 1000.0"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "promise_days_per_1000km",
+      "sql": "promised_days / (distance_km(seller_lat, seller_lng, customer_lat, customer_lng) + 1.0) * 1000.0"
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Caught rose only 0.002 (0.198 to 0.200, sure 0.715, under the 95% bar), gained in just two of three periods, and passes_the_rules is false. The ratio has the highest importance (0.102), but it mostly repeats distance, so the forest reshuffles the same signal without a real gain.",
+   "advice": "Stop adding distance or time variants and accept the forest champion as a plateau near 0.198, or test whether the ratio can replace seller_distance_km to simplify the feature set."
+  },
+  {
+   "id": 14,
+   "hypothesis": "Orders in product categories that were often late recently are late more often, because some product types, such as furniture or fragile goods, follow slower or riskier delivery paths.",
+   "because": "The product category decides how an item is packed, stored and handled, so a category's recent late rate should carry information about a new order that the seller and route features do not capture.",
+   "test": "Keep the six champion features and the forest unchanged, and add one history feature named category_late_rate_180d with key category, stat late_rate and days 180.",
+   "decision": "rejected",
+   "caught": 0.19484554586789324,
+   "periods": [
+    0.16425855513307985,
+    0.20240782543265612,
+    0.2178702570379437
+   ],
+   "against": {
+    "gain": -0.0029736461110104937,
+    "low": -0.009252402086663539,
+    "high": 0.003446852871494475,
+    "sure": 0.177,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "category_late_rate_180d",
+      "history": {
+       "key": "category",
+       "stat": "late_rate",
+       "days": 180
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "category_late_rate_180d",
+      "history": {
+       "key": "category",
+       "stat": "late_rate",
+       "days": 180
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 8,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "Caught fell slightly from 0.198 to 0.195 (gain -0.003, sure 0.18), and the candidate is worse in all three periods (0.164 vs 0.167, 0.202 vs 0.208, 0.218 vs 0.218 flat). category_late_rate_180d has low importance (0.005), so product category adds no usable signal.",
+   "advice": "Stop testing history features, which have all failed here, and check whether the forest champion's 0.198 holds on a different random seed before adding anything else."
+  },
+  {
+   "id": 15,
+   "hypothesis": "A shallower, more heavily regularised forest generalises better to later periods than the current deeper one, because the orders' lateness pattern drifts over time and a simpler model keeps less of the old detail.",
+   "because": "Every finer-detail feature or deeper model has failed or only matched the champion, which suggests the current forest already overfits to the earlier period, so a simpler forest may hold up better in the later periods.",
+   "test": "Keep the six champion features unchanged and change only the forest settings to max_depth 5 and min_samples_leaf 120.",
+   "decision": "rejected",
+   "caught": 0.196683491864357,
+   "periods": [
+    0.16958174904942966,
+    0.200150489089541,
+    0.22031823745410037
+   ],
+   "against": {
+    "gain": -0.0011357001145467043,
+    "low": -0.007577130006516926,
+    "high": 0.00544147760405708,
+    "sure": 0.3565,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [],
+    "drop": [],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 5,
+      "min_samples_leaf": 120
+     }
+    }
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "seller_distance_km",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_rate_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 5,
+      "min_samples_leaf": 120
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "The shallower forest is level with the champion, gain -0.001 (sure 0.36), with period 1 up (0.170 vs 0.167), period 2 down (0.200 vs 0.208) and period 3 flat (0.220 vs 0.218). It does not generalise better, and the forest's caught is stuck near 0.197 whatever its depth.",
+   "advice": "Stop changing the forest and accept the champion, or check a different feature family such as payment_type or installments, which no experiment has tried yet."
+  }
+ ],
+ "champion": 5,
+ "cost_usd": 0.0,
+ "final": {
+  "baseline": 0.16941391941391942,
+  "champion": 0.2216117216117216,
+  "late_orders": 1092,
+  "gain": 0.05219780219780218,
+  "low": 0.018315018315018316,
+  "high": 0.08608058608058608
+ }
+}

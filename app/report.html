@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which orders will be late?</title>
+<style>
+:root { color-scheme: light dark; --ink: #1c1f24; --soft: #626973; --line: #e1e3e6; --page: #fff;
+  --best: #2a78d6; --not: #a3a8af; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e8eaed; --soft: #a0a7b0; --line: #33383f;
+  --page: #16181b; --best: #3987e5; --not: #6d747d; } }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif;
+  max-width: 900px; margin: auto; padding: 36px 20px 64px; }
+h1 { font-size: 30px; line-height: 1.2; letter-spacing: -.01em; }
+h2 { font-size: 18px; margin: 36px 0 8px; }
+.soft, .key { color: var(--soft); font-size: 14px; }
+.big { font-size: 40px; font-weight: 650; line-height: 1.2; margin-top: 4px; }
+.big span { font-size: 18px; font-weight: 400; }
+svg { display: block; width: 100%; margin-top: 8px; }
+svg text { fill: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+.grid { stroke: var(--line); }
+.best { fill: none; stroke: var(--best); stroke-width: 2; }
+.kept circle { fill: var(--best); stroke: var(--page); stroke-width: 2; }
+.not circle { fill: var(--page); stroke: var(--not); stroke-width: 2; }
+g .hit { fill: transparent; stroke: none; }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 5px 0 0;
+  border: 2px solid var(--not); }
+.key i.on { background: var(--best); border-color: var(--best); }
+.key span { margin-right: 18px; }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-size: 14px; font-weight: 500; color: var(--soft); }
+th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child, td:last-child { font-variant-numeric: tabular-nums; }
+td:last-child, th:last-child { text-align: right; padding-right: 0; }
+tr.kept td:nth-child(3), tr.kept td:last-child { font-weight: 650; }
+ul { padding-left: 20px; }
+code { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
+</style>
+<h1>Which orders will be late?</h1>
+<p class="soft">{{tried}} experiments, {{kept}} kept. Team: {{team}}. Started {{started}}.</p>
+<h2>Final test</h2>
+{{final}}
+<h2>Late orders caught in the riskiest 10%, by experiment</h2>
+<p class="key"><span><i class="on"></i>kept, the new champion</span><span><i></i>not kept</span></p>
+{{chart}}
+<h2>What was tested</h2>
+<table>
+<tr><th>#</th><th>Hypothesis, and what the critic said</th><th>Decision</th><th>Caught</th></tr>
+{{rows}}
+</table>
+<h2>The champion</h2>
+{{features}}
+</html>

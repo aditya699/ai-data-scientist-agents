@@ -1,0 +1,1842 @@
+{
+ "team": "a fixed plan, no AI",
+ "started": "2026-12-27 09:07",
+ "experiments": [
+  {
+   "id": 0,
+   "hypothesis": "The starting point: four simple features.",
+   "decision": "baseline",
+   "caught": 0.12731132978116907,
+   "periods": [
+    0.1391634980988593,
+    0.09405568096313018,
+    0.14871481028151776
+   ],
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   }
+  },
+  {
+   "id": 1,
+   "hypothesis": "The further the seller is from the customer, the more often the order is late.",
+   "because": "The human asked for this one.",
+   "test": "Add what is needed to test it.",
+   "decision": "kept",
+   "caught": 0.1494973374152874,
+   "periods": [
+    0.1650190114068441,
+    0.11211437170805116,
+    0.17135862913096694
+   ],
+   "against": {
+    "gain": 0.022186007634118324,
+    "low": 0.01633259411261225,
+    "high": 0.027782949411039284,
+    "sure": 1.0,
+    "periods_better": 3
+   },
+   "change": {
+    "add": [
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "supported",
+   "reason": "Better than the champion, and not by luck.",
+   "advice": ""
+  },
+  {
+   "id": 2,
+   "hypothesis": "A short promise for a long distance is what makes an order late.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.13607863156423727,
+   "periods": [
+    0.12927756653992395,
+    0.10759969902182091,
+    0.17135862913096694
+   ],
+   "against": {
+    "gain": -0.013418705851050136,
+    "low": -0.017786225829909436,
+    "high": -0.008918539614269668,
+    "sure": 0.0,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "km_per_day",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng) / greatest(promised_days, 1)"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "km_per_day",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng) / greatest(promised_days, 1)"
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 3,
+   "hypothesis": "Heavy and bulky parcels are late more often.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.1463999751219424,
+   "periods": [
+    0.15817490494296577,
+    0.11211437170805116,
+    0.1689106487148103
+   ],
+   "against": {
+    "gain": -0.0030973622933449982,
+    "low": -0.008273176813152129,
+    "high": 0.0018911496220239577,
+    "sure": 0.1035,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "weight",
+      "sql": "weight_g"
+     },
+     {
+      "name": "volume",
+      "sql": "volume_cm3"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "weight",
+      "sql": "weight_g"
+     },
+     {
+      "name": "volume",
+      "sql": "volume_cm3"
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 4,
+   "hypothesis": "Some sellers are always slow, so a seller's recent record predicts the next order.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "kept",
+   "caught": 0.16115179656612513,
+   "periods": [
+    0.1688212927756654,
+    0.16102332580887885,
+    0.1536107711138311
+   ],
+   "against": {
+    "gain": 0.01165445915083771,
+    "low": 0.0022995872377166086,
+    "high": 0.02158115948832719,
+    "sure": 0.994,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "supported",
+   "reason": "Better than the champion, and not by luck.",
+   "advice": ""
+  },
+  {
+   "id": 5,
+   "hypothesis": "When the whole network is running late, new orders will be late too.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.16399567343488203,
+   "periods": [
+    0.17490494296577946,
+    0.16102332580887885,
+    0.15605875152998777
+   ],
+   "against": {
+    "gain": 0.0028438768687569136,
+    "low": -0.003060126773738662,
+    "high": 0.00875439802410736,
+    "sure": 0.8325,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [
+     {
+      "name": "network_late_14d",
+      "history": {
+       "key": "all",
+       "stat": "late_rate",
+       "days": 14
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "network_late_14d",
+      "history": {
+       "key": "all",
+       "stat": "late_rate",
+       "days": 14
+      }
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 6,
+   "hypothesis": "Delays are local, so the customer's postcode area has a memory.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "kept",
+   "caught": 0.20125960131115095,
+   "periods": [
+    0.16045627376425856,
+    0.27012791572610984,
+    0.17319461444308445
+   ],
+   "against": {
+    "gain": 0.04010780474502584,
+    "low": 0.02539986805529342,
+    "high": 0.05334141296193888,
+    "sure": 1.0,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "supported",
+   "reason": "Better than the champion, and not by luck.",
+   "advice": ""
+  },
+  {
+   "id": 7,
+   "hypothesis": "Slow delivery to a state this month means more late orders to that state.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "kept",
+   "caught": 0.2121222529657574,
+   "periods": [
+    0.17110266159695817,
+    0.26636568848758463,
+    0.1988984088127295
+   ],
+   "against": {
+    "gain": 0.010862651654606481,
+    "low": 0.001513696515340973,
+    "high": 0.0196441418493457,
+    "sure": 0.988,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "supported",
+   "reason": "Better than the champion, and not by luck.",
+   "advice": ""
+  },
+  {
+   "id": 8,
+   "hypothesis": "A seller with a sudden pile of orders ships late.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.20643787617639733,
+   "periods": [
+    0.15893536121673005,
+    0.2565838976674191,
+    0.20379436964504283
+   ],
+   "against": {
+    "gain": -0.005684376789360096,
+    "low": -0.01275071014634142,
+    "high": 0.0017841589923126924,
+    "sure": 0.0645,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [
+     {
+      "name": "seller_orders_7d",
+      "history": {
+       "key": "seller_id",
+       "stat": "orders",
+       "days": 7
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "seller_orders_7d",
+      "history": {
+       "key": "seller_id",
+       "stat": "orders",
+       "days": 7
+      }
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 9,
+   "hypothesis": "Orders placed before a weekend lose two days.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.2100990005287521,
+   "periods": [
+    0.17110266159695817,
+    0.2633559066967645,
+    0.19583843329253367
+   ],
+   "against": {
+    "gain": -0.002023252437005315,
+    "low": -0.005661894088757546,
+    "high": 0.0014663697075578176,
+    "sure": 0.1365,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "weekday",
+      "sql": "dayofweek(purchased_at)"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "weekday",
+      "sql": "dayofweek(purchased_at)"
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 10,
+   "hypothesis": "The links between features are not straight lines, so boosted trees do better.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.20732989720629355,
+   "periods": [
+    0.17870722433460076,
+    0.2633559066967645,
+    0.1799265605875153
+   ],
+   "against": {
+    "gain": -0.004792355759463907,
+    "low": -0.01683718349546134,
+    "high": 0.007320589748287869,
+    "sure": 0.2235,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [],
+    "drop": [],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.05,
+      "max_iter": 150,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 100
+     }
+    }
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.05,
+      "max_iter": 150,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 100
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 11,
+   "hypothesis": "Paying by bank slip delays the start of the delivery.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.21159659018910978,
+   "periods": [
+    0.16425855513307985,
+    0.27163280662151995,
+    0.1988984088127295
+   ],
+   "against": {
+    "gain": -0.0005256627766476637,
+    "low": -0.004839422733089928,
+    "high": 0.0037827324196502195,
+    "sure": 0.4,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [
+     {
+      "name": "bank_slip",
+      "sql": "(payment_type = 'boleto')::int"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "bank_slip",
+      "sql": "(payment_type = 'boleto')::int"
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 12,
+   "hypothesis": "The route matters more than its two ends.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.19812146654188464,
+   "periods": [
+    0.15817490494296577,
+    0.24830699774266365,
+    0.18788249694002448
+   ],
+   "against": {
+    "gain": -0.014000786423872794,
+    "low": -0.02126936982238223,
+    "high": -0.006559778833685148,
+    "sure": 0.0,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "route_late_60d",
+      "history": {
+       "key": "route",
+       "stat": "late_rate",
+       "days": 60
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "route_late_60d",
+      "history": {
+       "key": "route",
+       "stat": "late_rate",
+       "days": 60
+      }
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {}
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 13,
+   "hypothesis": "A smaller, slower-learning tree model overfits less.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "kept",
+   "caught": 0.22843536559228836,
+   "periods": [
+    0.17490494296577946,
+    0.27539503386004516,
+    0.2350061199510404
+   ],
+   "against": {
+    "gain": 0.01631311262653091,
+    "low": 0.004995485783137571,
+    "high": 0.027776301556506837,
+    "sure": 0.998,
+    "periods_better": 3
+   },
+   "change": {
+    "add": [],
+    "drop": [],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "max_leaf_nodes": 6,
+      "min_samples_leaf": 300
+     }
+    }
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "max_leaf_nodes": 6,
+      "min_samples_leaf": 300
+     }
+    }
+   },
+   "verdict": "supported",
+   "reason": "Better than the champion, and not by luck.",
+   "advice": ""
+  },
+  {
+   "id": 14,
+   "hypothesis": "Orders with several sellers wait for the slowest one.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.22726958285785104,
+   "periods": [
+    0.17338403041825096,
+    0.2746425884123401,
+    0.23378212974296206
+   ],
+   "against": {
+    "gain": -0.0011657827344372929,
+    "low": -0.004434541754094517,
+    "high": 0.002306823399690154,
+    "sure": 0.2375,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "sellers",
+      "sql": "sellers"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "sellers",
+      "sql": "sellers"
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "max_leaf_nodes": 6,
+      "min_samples_leaf": 300
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 15,
+   "hypothesis": "The whole network has a rush, and carriers cannot keep up.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "kept",
+   "caught": 0.25906220279784836,
+   "periods": [
+    0.20836501901140683,
+    0.2768999247554552,
+    0.291921664626683
+   ],
+   "against": {
+    "gain": 0.030626837205560014,
+    "low": 0.020703188567558088,
+    "high": 0.0403903131363247,
+    "sure": 1.0,
+    "periods_better": 3
+   },
+   "change": {
+    "add": [
+     {
+      "name": "network_orders_7d",
+      "history": {
+       "key": "all",
+       "stat": "orders",
+       "days": 7
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "network_orders_7d",
+      "history": {
+       "key": "all",
+       "stat": "orders",
+       "days": 7
+      }
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "max_leaf_nodes": 6,
+      "min_samples_leaf": 300
+     }
+    }
+   },
+   "verdict": "supported",
+   "reason": "Better than the champion, and not by luck.",
+   "advice": ""
+  },
+  {
+   "id": 16,
+   "hypothesis": "Some product categories are harder to deliver.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.25106887967219,
+   "periods": [
+    0.20152091254752852,
+    0.2768999247554552,
+    0.2747858017135863
+   ],
+   "against": {
+    "gain": -0.007993323125658341,
+    "low": -0.013136719240846832,
+    "high": -0.003152899491632964,
+    "sure": 0.0015,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "category_late_90d",
+      "history": {
+       "key": "category",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "network_orders_7d",
+      "history": {
+       "key": "all",
+       "stat": "orders",
+       "days": 7
+      }
+     },
+     {
+      "name": "category_late_90d",
+      "history": {
+       "key": "category",
+       "stat": "late_rate",
+       "days": 90
+      }
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "max_leaf_nodes": 6,
+      "min_samples_leaf": 300
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 17,
+   "hypothesis": "Distance matters on a log scale, the first 100 km more than the last.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.25906220279784836,
+   "periods": [
+    0.20836501901140683,
+    0.2768999247554552,
+    0.291921664626683
+   ],
+   "against": {
+    "gain": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sure": 0.0,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [
+     {
+      "name": "log_distance",
+      "sql": "ln(1 + distance_km(seller_lat, seller_lng, customer_lat, customer_lng))"
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "network_orders_7d",
+      "history": {
+       "key": "all",
+       "stat": "orders",
+       "days": 7
+      }
+     },
+     {
+      "name": "log_distance",
+      "sql": "ln(1 + distance_km(seller_lat, seller_lng, customer_lat, customer_lng))"
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "max_leaf_nodes": 6,
+      "min_samples_leaf": 300
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 18,
+   "hypothesis": "The state is late right now, not on average over a month.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.26070078722241075,
+   "periods": [
+    0.21216730038022813,
+    0.2927012791572611,
+    0.277233782129743
+   ],
+   "against": {
+    "gain": 0.0016385844245623744,
+    "low": -0.004425741296470301,
+    "high": 0.00846659218692536,
+    "sure": 0.694,
+    "periods_better": 2
+   },
+   "change": {
+    "add": [
+     {
+      "name": "state_late_14d",
+      "history": {
+       "key": "customer_state",
+       "stat": "late_rate",
+       "days": 14
+      }
+     }
+    ],
+    "drop": [],
+    "model": null
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "network_orders_7d",
+      "history": {
+       "key": "all",
+       "stat": "orders",
+       "days": 7
+      }
+     },
+     {
+      "name": "state_late_14d",
+      "history": {
+       "key": "customer_state",
+       "stat": "late_rate",
+       "days": 14
+      }
+     }
+    ],
+    "model": {
+     "kind": "boosting",
+     "params": {
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "max_leaf_nodes": 6,
+      "min_samples_leaf": 300
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 19,
+   "hypothesis": "A random forest is steadier than the champion when the months change.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.23684845247825662,
+   "periods": [
+    0.20988593155893537,
+    0.272385252069225,
+    0.22827417380660955
+   ],
+   "against": {
+    "gain": -0.02221375031959172,
+    "low": -0.033732933199645404,
+    "high": -0.012175195213429415,
+    "sure": 0.0005,
+    "periods_better": 1
+   },
+   "change": {
+    "add": [],
+    "drop": [],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 10,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "network_orders_7d",
+      "history": {
+       "key": "all",
+       "stat": "orders",
+       "days": 7
+      }
+     }
+    ],
+    "model": {
+     "kind": "forest",
+     "params": {
+      "max_depth": 10,
+      "min_samples_leaf": 50
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  },
+  {
+   "id": 20,
+   "hypothesis": "A strongly simplified logistic model travels better to new months.",
+   "because": "",
+   "test": "See app/plan.yaml",
+   "decision": "rejected",
+   "caught": 0.1943531548435422,
+   "periods": [
+    0.08593155893536121,
+    0.27313769751693,
+    0.22399020807833536
+   ],
+   "against": {
+    "gain": -0.06470904795430615,
+    "low": -0.07923936545010399,
+    "high": -0.05125105881127734,
+    "sure": 0.0,
+    "periods_better": 0
+   },
+   "change": {
+    "add": [],
+    "drop": [],
+    "model": {
+     "kind": "logistic",
+     "params": {
+      "alpha": 100
+     }
+    }
+   },
+   "spec": {
+    "features": [
+     {
+      "name": "promised_days",
+      "sql": "promised_days"
+     },
+     {
+      "name": "price",
+      "sql": "price"
+     },
+     {
+      "name": "freight",
+      "sql": "freight"
+     },
+     {
+      "name": "items",
+      "sql": "items"
+     },
+     {
+      "name": "distance",
+      "sql": "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)"
+     },
+     {
+      "name": "seller_late_90d",
+      "history": {
+       "key": "seller_id",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "area_late_90d",
+      "history": {
+       "key": "customer_zip3",
+       "stat": "late_rate",
+       "days": 90
+      }
+     },
+     {
+      "name": "state_days_30d",
+      "history": {
+       "key": "customer_state",
+       "stat": "avg_days",
+       "days": 30
+      }
+     },
+     {
+      "name": "network_orders_7d",
+      "history": {
+       "key": "all",
+       "stat": "orders",
+       "days": 7
+      }
+     }
+    ],
+    "model": {
+     "kind": "logistic",
+     "params": {
+      "alpha": 100
+     }
+    }
+   },
+   "verdict": "not supported",
+   "reason": "No gain that we can tell from luck.",
+   "advice": ""
+  }
+ ],
+ "champion": 15,
+ "cost_usd": 0.0,
+ "final": {
+  "baseline": 0.16941391941391942,
+  "champion": 0.22435897435897437,
+  "late_orders": 1092,
+  "gain": 0.054945054945054944,
+  "low": 0.021062271062271064,
+  "high": 0.08882783882783883
+ }
+}

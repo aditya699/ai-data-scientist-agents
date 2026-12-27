@@ -1,0 +1,35 @@
+# The human's part of the job. Change this first.
+
+problem: >
+  Predict, at the moment an online order is placed, if it will arrive after the promised date.
+  The operations team can only follow up on some orders, so it wants a ranked list.
+
+# The first idea to test. After this one the researcher thinks of its own.
+hypothesis: The further the seller is from the customer, the more often the order is late.
+
+# How success is measured: of all late orders, how many are in the riskiest 10%?
+# A random list catches 10%.
+flag_share: 0.10
+
+# The critic only keeps a change that is better in this share of 2,000 resamples...
+min_sure: 0.95
+# ...and in at least this many of the validation periods.
+min_periods: 2
+
+# Train on everything before a period, then predict the period. Never the other way around.
+validate:
+  - [2017-11-01, 2018-01-01]
+  - [2018-01-01, 2018-03-01]
+  - [2018-03-01, 2018-05-01]
+
+# Opened once, after the last experiment. No agent ever sees it.
+final_test: [2018-05-01, 2018-08-20]
+
+# Experiment 0, which everything else has to beat.
+baseline:
+  features:
+    - { name: promised_days, sql: promised_days }
+    - { name: price, sql: price }
+    - { name: freight, sql: freight }
+    - { name: items, sql: items }
+  model: { kind: logistic, params: {} }

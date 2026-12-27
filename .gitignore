@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+.DS_Store
+.vscode/
+.idea/
+
+# The dataset, the MLflow database and your own runs
+data/
+mlruns/

@@ -1,0 +1,60 @@
+# Ideas a careful analyst might write down before starting. `demo` replays them in this order,
+# without AI. The first one is the human's hypothesis from config.yaml.
+
+- hypothesis: The further the seller is from the customer, the more often the order is late.
+  add:
+    - { name: distance, sql: "distance_km(seller_lat, seller_lng, customer_lat, customer_lng)" }
+- hypothesis: A short promise for a long distance is what makes an order late.
+  add:
+    - { name: km_per_day, sql: "distance_km(seller_lat, seller_lng, customer_lat, customer_lng) / greatest(promised_days, 1)" }
+- hypothesis: Heavy and bulky parcels are late more often.
+  add:
+    - { name: weight, sql: weight_g }
+    - { name: volume, sql: volume_cm3 }
+- hypothesis: Some sellers are always slow, so a seller's recent record predicts the next order.
+  add:
+    - { name: seller_late_90d, history: { key: seller_id, stat: late_rate, days: 90 } }
+- hypothesis: When the whole network is running late, new orders will be late too.
+  add:
+    - { name: network_late_14d, history: { key: all, stat: late_rate, days: 14 } }
+- hypothesis: Delays are local, so the customer's postcode area has a memory.
+  add:
+    - { name: area_late_90d, history: { key: customer_zip3, stat: late_rate, days: 90 } }
+- hypothesis: Slow delivery to a state this month means more late orders to that state.
+  add:
+    - { name: state_days_30d, history: { key: customer_state, stat: avg_days, days: 30 } }
+- hypothesis: A seller with a sudden pile of orders ships late.
+  add:
+    - { name: seller_orders_7d, history: { key: seller_id, stat: orders, days: 7 } }
+- hypothesis: Orders placed before a weekend lose two days.
+  add:
+    - { name: weekday, sql: dayofweek(purchased_at) }
+- hypothesis: The links between features are not straight lines, so boosted trees do better.
+  model: { kind: boosting, params: { learning_rate: 0.05, max_iter: 150, max_leaf_nodes: 15, min_samples_leaf: 100 } }
+- hypothesis: Paying by bank slip delays the start of the delivery.
+  add:
+    - { name: bank_slip, sql: "(payment_type = 'boleto')::int" }
+- hypothesis: The route matters more than its two ends.
+  add:
+    - { name: route_late_60d, history: { key: route, stat: late_rate, days: 60 } }
+- hypothesis: A smaller, slower-learning tree model overfits less.
+  model: { kind: boosting, params: { learning_rate: 0.03, max_iter: 100, max_leaf_nodes: 6, min_samples_leaf: 300 } }
+- hypothesis: Orders with several sellers wait for the slowest one.
+  add:
+    - { name: sellers, sql: sellers }
+- hypothesis: The whole network has a rush, and carriers cannot keep up.
+  add:
+    - { name: network_orders_7d, history: { key: all, stat: orders, days: 7 } }
+- hypothesis: Some product categories are harder to deliver.
+  add:
+    - { name: category_late_90d, history: { key: category, stat: late_rate, days: 90 } }
+- hypothesis: Distance matters on a log scale, the first 100 km more than the last.
+  add:
+    - { name: log_distance, sql: "ln(1 + distance_km(seller_lat, seller_lng, customer_lat, customer_lng))" }
+- hypothesis: The state is late right now, not on average over a month.
+  add:
+    - { name: state_late_14d, history: { key: customer_state, stat: late_rate, days: 14 } }
+- hypothesis: A random forest is steadier than the champion when the months change.
+  model: { kind: forest, params: { max_depth: 10, min_samples_leaf: 50 } }
+- hypothesis: A strongly simplified logistic model travels better to new months.
+  model: { kind: logistic, params: { alpha: 100 } }
